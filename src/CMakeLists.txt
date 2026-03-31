@@ -54,5 +54,5 @@ install(TARGETS mrouting mrouting_lib
 )
 
 install(DIRECTORY ../include/mrouting/
-    DESTINATION include/mrouting
+    DESTINATION include
 )

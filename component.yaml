@@ -1,0 +1,19 @@
+name: mrouting
+description: MOSS Routing Layer
+
+source:
+  root: .
+
+dependencies:
+  local:
+    - msomeip
+    - mshm
+
+build:
+  type: library
+  cmake_options:
+    CMAKE_BUILD_TYPE: Release
+    BUILD_TESTS: OFF
+
+install:
+  type: library
