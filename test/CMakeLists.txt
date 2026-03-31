@@ -5,8 +5,8 @@ find_package(GTest REQUIRED)
 
 # Include directories for mock headers
 include_directories(${GTEST_INCLUDE_DIRS})
-include_directories(${CMAKE_SOURCE_DIR}/msomeip/msomeip/include)
-include_directories(${CMAKE_SOURCE_DIR}/mshm/include)
+include_directories(/mnt/data/workspace/moss/msomeip/include)
+include_directories(/mnt/data/workspace/moss/mshm/include)
 
 # Build test executables
 add_executable(route_table_test route_table_test.cpp)

@@ -23,7 +23,7 @@ extern "C" {
 #include "shm/shm_api.h"
 }
 
-#include "msomeip/types.h"
+#include <msomeip/types.h>
 
 // ============================================================================
 // Mock Types and Structures (based on MRouting_Architecture.md)
@@ -250,7 +250,7 @@ public:
         std::unique_lock lock(mutex_);
 
         auto now = std::chrono::steady_clock::now();
-        auto ttl_duration = std::chrono::milliseconds(ttl);
+        auto ttl_duration = std::chrono::millisecondsiseconds(ttl);
 
         RouteEntry entry;
         entry.service_id = service_id;
@@ -543,7 +543,7 @@ private:
 
     void heartbeat_worker() {
         while (heartbeat_thread_running_) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(heartbeat_interval_ms_));
+            std::this_thread::sleep_for(std::chrono::millisecondsiseconds(heartbeat_interval_ms_));
 
             if (!running_) break;
 
@@ -559,7 +559,7 @@ private:
         for (auto& client : clients_) {
             if (!client.second.is_online) continue;
 
-            auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+            auto elapsed = std::chrono::duration_cast<std::chrono::millisecondsiseconds>(
                 now - client.second.last_heartbeat).count();
 
             if (elapsed > heartbeat_interval_ms_ * heartbeat_max_miss_) {
@@ -675,7 +675,7 @@ TEST_F(RouteManagerTest, Start_AfterInit_StartsProcessing) {
     EXPECT_TRUE(route_manager_->is_running());
 
     // Let it run briefly
-    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    std::this_thread::sleep_for(std::chrono::millisecondsiseconds(100));
 }
 
 /**
@@ -720,9 +720,9 @@ TEST_F(RouteManagerTest, RecvHeartbeat_MultipleFromSameClient_Tracked) {
 
     // Send heartbeats
     route_manager_->recv_heartbeat(0x1001);
-    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    std::this_thread::sleep_for(std::chrono::millisecondsiseconds(10));
     route_manager_->recv_heartbeat(0x1001);
-    std::this_thread::sleep_for(std::chrono::mill(10));
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
     route_manager_->recv_heartbeat(0x1001);
 }
 
@@ -761,7 +761,7 @@ TEST_F(RouteManagerTest, RegisterService_ViaCommand_ServiceAdded) {
     EXPECT_TRUE(enqueued);
 
     // Process the command
-    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    std::this_thread::sleep_for(std::chrono::millisecondsiseconds(50));
     route_manager_->process_commands();
 
     // Verify service was registered
@@ -1018,7 +1018,7 @@ TEST_F(RouteManagerTest, HeartbeatAndLifecycle) {
     // Client sends periodic heartbeats
     for (int i = 0; i < 5; i++) {
         route_manager_->recv_heartbeat(0x2001);
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        std::this_thread::sleep_for(std::chrono::millisecondsiseconds(100));
     }
 
     // Service should still be available

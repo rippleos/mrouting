@@ -40,7 +40,7 @@ protected:
     }
 
     const char* test_shm_name_ = "/mrouting_test_shm";
-    shm_handle_t* handle_ = nullptr;
+    shm_handle_t handle_ = nullptr;
 };
 
 // ============================================================================
@@ -56,8 +56,8 @@ TEST_F(ShmInterfaceTest, Create_ValidParams_Success) {
     shm_error_t err = shm_create(
         test_shm_name_,
         4096,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)SHM_FLAG_CREATE,
         &handle_);
 
     EXPECT_EQ(err, SHM_OK);
@@ -75,18 +75,18 @@ TEST_F(ShmInterfaceTest, Create_AlreadyExists_NoExclFlag_Success) {
     shm_error_t err = shm_create(
         test_shm_name_,
         4096,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)SHM_FLAG_CREATE,
         &handle_);
     ASSERT_EQ(err, SHM_OK);
 
     // Second creation without EXCL should open existing
-    shm_handle_t* handle2 = nullptr;
+    shm_handle_t handle2 = nullptr;
     err = shm_create(
         test_shm_name_,
         4096,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)SHM_FLAG_CREATE,
         &handle2);
 
     EXPECT_EQ(err, SHM_OK);
@@ -104,18 +104,18 @@ TEST_F(ShmInterfaceTest, Create_DuplicateWithExclFlag_Fails) {
     shm_error_t err = shm_create(
         test_shm_name_,
         4096,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE | SHM_FLAG_EXCL,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)(SHM_FLAG_CREATE | SHM_FLAG_EXCL),
         &handle_);
     ASSERT_EQ(err, SHM_OK);
 
     // Second creation with EXCL should fail
-    shm_handle_t* handle2 = nullptr;
+    shm_handle_t handle2 = nullptr;
     err = shm_create(
         test_shm_name_,
         4096,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE | SHM_FLAG_EXCL,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)(SHM_FLAG_CREATE | SHM_FLAG_EXCL),
         &handle2);
 
     EXPECT_EQ(err, SHM_ERR_ALREADY_EXISTS);
@@ -142,8 +142,8 @@ TEST_F(ShmInterfaceTest, Destroy_Existing_Success) {
     shm_error_t err = shm_create(
         test_shm_name_,
         4096,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)SHM_FLAG_CREATE,
         &handle_);
     ASSERT_EQ(err, SHM_OK);
     shm_close(&handle_);
@@ -167,8 +167,8 @@ TEST_F(ShmInterfaceTest, GetDataPtr_AfterCreate_ValidPointer) {
     shm_error_t err = shm_create(
         test_shm_name_,
         4096,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)SHM_FLAG_CREATE,
         &handle_);
     ASSERT_EQ(err, SHM_OK);
 
@@ -186,14 +186,14 @@ TEST_F(ShmInterfaceTest, GetDataPtr_AfterJoin_ValidPointer) {
     shm_error_t err = shm_create(
         test_shm_name_,
         4096,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)SHM_FLAG_CREATE,
         &handle_);
     ASSERT_EQ(err, SHM_OK);
 
     // Join from another handle
-    shm_handle_t* handle2 = nullptr;
-    err = shm_join(test_shm_name_, SHM_PERM_READ | SHM_PERM_WRITE, &handle2);
+    shm_handle_t handle2 = nullptr;
+    err = shm_join(test_shm_name_, (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE), &handle2);
     ASSERT_EQ(err, SHM_OK);
 
     void* data_ptr = shm_get_data_ptr(handle2);
@@ -212,8 +212,8 @@ TEST_F(ShmInterfaceTest, GetDataSize_AfterCreate_CorrectSize) {
     shm_error_t err = shm_create(
         test_shm_name_,
         expected_size,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)SHM_FLAG_CREATE,
         &handle_);
     ASSERT_EQ(err, SHM_OK);
 
@@ -234,8 +234,8 @@ TEST_F(ShmInterfaceTest, GetNotifyFd_ValidFd) {
     shm_error_t err = shm_create(
         test_shm_name_,
         4096,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)SHM_FLAG_CREATE,
         &handle_);
     ASSERT_EQ(err, SHM_OK);
 
@@ -252,8 +252,8 @@ TEST_F(ShmInterfaceTest, NotifyThenWait_Success) {
     shm_error_t err = shm_create(
         test_shm_name_,
         4096,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)SHM_FLAG_CREATE,
         &handle_);
     ASSERT_EQ(err, SHM_OK);
 
@@ -279,8 +279,8 @@ TEST_F(ShmInterfaceTest, ConsumeNotify_WaitTimesOut) {
     shm_error_t err = shm_create(
         test_shm_name_,
         4096,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)SHM_FLAG_CREATE,
         &handle_);
     ASSERT_EQ(err, SHM_OK);
 
@@ -310,8 +310,8 @@ TEST_F(ShmInterfaceTest, WaitWithoutNotify_TimesOut) {
     shm_error_t err = shm_create(
         test_shm_name_,
         4096,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)SHM_FLAG_CREATE,
         &handle_);
     ASSERT_EQ(err, SHM_OK);
 
@@ -333,8 +333,8 @@ TEST_F(ShmInterfaceTest, LockUnlock_Success) {
     shm_error_t err = shm_create(
         test_shm_name_,
         4096,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)SHM_FLAG_CREATE,
         &handle_);
     ASSERT_EQ(err, SHM_OK);
 
@@ -364,8 +364,8 @@ TEST_F(ShmInterfaceTest, LockTry_AlreadyLocked_Fails) {
     shm_error_t err = shm_create(
         test_shm_name_,
         4096,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)SHM_FLAG_CREATE,
         &handle_);
     ASSERT_EQ(err, SHM_OK);
 
@@ -391,8 +391,8 @@ TEST_F(ShmInterfaceTest, Lock_TimeoutWhenHeld) {
     shm_error_t err = shm_create(
         test_shm_name_,
         4096,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)SHM_FLAG_CREATE,
         &handle_);
     ASSERT_EQ(err, SHM_OK);
 
@@ -401,8 +401,8 @@ TEST_F(ShmInterfaceTest, Lock_TimeoutWhenHeld) {
     ASSERT_TRUE(err == SHM_OK || err == SHM_ERR_LOCK_RECOVERED);
 
     // Join from another handle and try to lock with timeout
-    shm_handle_t* handle2 = nullptr;
-    err = shm_join(test_shm_name_, SHM_PERM_READ | SHM_PERM_WRITE, &handle2);
+    shm_handle_t handle2 = nullptr;
+    err = shm_join(test_shm_name_, (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE), &handle2);
     ASSERT_EQ(err, SHM_OK);
 
     // Try to lock with short timeout - should timeout
@@ -426,13 +426,13 @@ TEST_F(ShmInterfaceTest, GetConnectionCount_MultipleJoins_CountIncreases) {
     shm_error_t err = shm_create(
         test_shm_name_,
         4096,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)SHM_FLAG_CREATE,
         &handle_);
     ASSERT_EQ(err, SHM_OK);
 
     // First join
-    shm_handle_t* handle2 = nullptr;
+    shm_handle_t handle2 = nullptr;
     err = shm_join(test_shm_name_, SHM_PERM_READ, &handle2);
     ASSERT_EQ(err, SHM_OK);
 
@@ -450,7 +450,7 @@ TEST_F(ShmInterfaceTest, GetConnectionCount_MultipleJoins_CountIncreases) {
  * Joining shared memory that doesn't exist should fail.
  */
 TEST_F(ShmInterfaceTest, Join_NonExistent_Fails) {
-    shm_handle_t* handle = nullptr;
+    shm_handle_t handle = nullptr;
     shm_error_t err = shm_join("/non_existent_shm", SHM_PERM_READ, &handle);
     EXPECT_EQ(err, SHM_ERR_NOT_FOUND);
     EXPECT_EQ(handle, nullptr);
@@ -470,8 +470,8 @@ TEST_F(ShmInterfaceTest, Join_ReadOnly_Success) {
     shm_error_t err = shm_create(
         test_shm_name_,
         4096,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)SHM_FLAG_CREATE,
         &handle_);
     ASSERT_EQ(err, SHM_OK);
 
@@ -514,8 +514,8 @@ TEST_F(ShmInterfaceTest, CommandQueue_WriteRead) {
     shm_error_t err = shm_create(
         test_shm_name_,
         4096,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)SHM_FLAG_CREATE,
         &handle_);
     ASSERT_EQ(err, SHM_OK);
 
@@ -556,8 +556,8 @@ TEST_F(ShmInterfaceTest, CommandQueue_MultipleCommands) {
     shm_error_t err = shm_create(
         test_shm_name_,
         4096,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)SHM_FLAG_CREATE,
         &handle_);
     ASSERT_EQ(err, SHM_OK);
 
@@ -598,8 +598,8 @@ TEST_F(ShmInterfaceTest, NotifySignalsNewCommand) {
     shm_error_t err = shm_create(
         test_shm_name_,
         4096,
-        SHM_PERM_READ | SHM_PERM_WRITE,
-        SHM_FLAG_CREATE,
+        (shm_permission_t)(SHM_PERM_READ | SHM_PERM_WRITE),
+        (shm_flags_t)SHM_FLAG_CREATE,
         &handle_);
     ASSERT_EQ(err, SHM_OK);
 

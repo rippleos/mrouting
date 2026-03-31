@@ -16,7 +16,7 @@
 #include <thread>
 #include <condition_variable>
 
-#include "msomeip/types.h"
+#include <msomeip/types.h>
 
 // ============================================================================
 // Mock Types and Structures (based on MRouting_Architecture.md)
