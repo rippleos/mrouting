@@ -11,6 +11,7 @@
 #include <mutex>
 #include <condition_variable>
 
+namespace moss {
 namespace mrouting {
 
 class ShmInterface {
@@ -120,4 +121,5 @@ private:
     int notify_fd_ = -1;
 };
 
-} // namespace mrouting
+}  // namespace mrouting
+}  // namespace moss

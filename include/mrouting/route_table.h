@@ -6,6 +6,7 @@
 #include <chrono>
 #include <functional>
 
+namespace moss {
 namespace mrouting {
 
 // Route table entry for services
@@ -102,4 +103,5 @@ private:
     static constexpr uint8_t DEFAULT_TTL_MULTIPLIER = 3;
 };
 
-} // namespace mrouting
+}  // namespace mrouting
+}  // namespace moss

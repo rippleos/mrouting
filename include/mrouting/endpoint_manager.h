@@ -6,6 +6,7 @@
 #include <mutex>
 #include <optional>
 
+namespace moss {
 namespace mrouting {
 
 // Endpoint information with metadata
@@ -83,4 +84,5 @@ private:
              msomeip::Endpoint> multicast_endpoints_;
 };
 
-} // namespace mrouting
+}  // namespace mrouting
+}  // namespace moss

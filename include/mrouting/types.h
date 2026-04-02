@@ -7,6 +7,7 @@
 #include <mutex>
 #include <atomic>
 
+namespace moss {
 namespace mrouting {
 
 constexpr uint32_t ROUTING_MAGIC = 0x4D525450; // "MRTP"
@@ -110,4 +111,5 @@ struct ShmServiceRegistry {
     // ServiceRegistryEntry entries follow here
 };
 
-} // namespace mrouting
+}  // namespace mrouting
+}  // namespace moss

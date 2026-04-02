@@ -12,6 +12,7 @@
 #include <condition_variable>
 #include <thread>
 
+namespace moss {
 namespace mrouting {
 
 class RouteManager;
@@ -66,4 +67,5 @@ private:
     std::function<void(const RouteResponse&)> send_response_callback_;
 };
 
-} // namespace mrouting
+}  // namespace mrouting
+}  // namespace moss

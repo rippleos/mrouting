@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <arpa/inet.h>
 
+namespace moss {
 namespace mrouting {
 
 ShmInterface::~ShmInterface() {
@@ -474,4 +475,5 @@ void ShmInterface::unlock() {
     }
 }
 
-} // namespace mrouting
+}  // namespace mrouting
+}  // namespace moss

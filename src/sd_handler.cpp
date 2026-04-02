@@ -2,6 +2,7 @@
 #include "mrouting/route_manager.h"
 #include <arpa/inet.h>
 
+namespace moss {
 namespace mrouting {
 
 SdHandler::SdHandler()
@@ -278,4 +279,5 @@ void SdHandler::set_send_response_callback(
     send_response_callback_ = callback;
 }
 
-} // namespace mrouting
+}  // namespace mrouting
+}  // namespace moss

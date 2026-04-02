@@ -3,6 +3,7 @@
 #include <cstring>
 #include <sys/select.h>
 
+namespace moss {
 namespace mrouting {
 
 RouteManager::RouteManager()
@@ -215,4 +216,5 @@ void RouteManager::broadcast_service_unavailable(const ServiceRegistryEntry& ent
     shm_interface_.push_response(rsp);
 }
 
-} // namespace mrouting
+}  // namespace mrouting
+}  // namespace moss

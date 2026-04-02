@@ -11,6 +11,7 @@
 #include <condition_variable>
 #include <functional>
 
+namespace moss {
 namespace mrouting {
 
 class RouteManager {
@@ -114,4 +115,5 @@ private:
     std::string shm_name_;
 };
 
-} // namespace mrouting
+}  // namespace mrouting
+}  // namespace moss

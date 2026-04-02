@@ -1,6 +1,7 @@
 #include "mrouting/endpoint_manager.h"
 #include <algorithm>
 
+namespace moss {
 namespace mrouting {
 
 void EndpointManager::add_endpoint(msomeip::ServiceId service_id,
@@ -188,4 +189,5 @@ EndpointManager::get_all_services() const {
     return result;
 }
 
-} // namespace mrouting
+}  // namespace mrouting
+}  // namespace moss

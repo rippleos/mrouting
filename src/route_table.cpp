@@ -1,6 +1,7 @@
 #include "mrouting/route_table.h"
 #include <algorithm>
 
+namespace moss {
 namespace mrouting {
 
 bool RouteTable::register_service(const ServiceRegistryEntry& entry, uint32_t client_id) {
@@ -397,4 +398,5 @@ void RouteTable::set_subscription_callback(
     subscription_callback_ = callback;
 }
 
-} // namespace mrouting
+}  // namespace mrouting
+}  // namespace moss

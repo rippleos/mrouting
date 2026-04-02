@@ -2,6 +2,7 @@
 #include <cstring>
 #include <arpa/inet.h>
 
+namespace moss {
 namespace mrouting {
 
 // ============================================================================
@@ -884,4 +885,5 @@ std::optional<ErrorPayload> ErrorPayload::deserialize(
     return payload;
 }
 
-} // namespace mrouting
+}  // namespace mrouting
+}  // namespace moss

@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <optional>
 
+namespace moss {
 namespace mrouting {
 
 // Serialized command message
@@ -156,4 +157,5 @@ struct ErrorPayload {
     static std::optional<ErrorPayload> deserialize(const uint8_t* data, size_t length);
 };
 
-} // namespace mrouting
+}  // namespace mrouting
+}  // namespace moss

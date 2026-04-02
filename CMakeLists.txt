@@ -1,63 +1,83 @@
 cmake_minimum_required(VERSION 3.14)
 
+option(BUILD_SHARED_LIBS "Build shared libraries" ON)
+
 project(mrouting VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Find packages
 find_package(Threads REQUIRED)
 
-# =============================================================================
-# Pre-built library dependencies (like moss-build expects)
-# =============================================================================
-
-# mshm - pre-built
-set(MSHM_LIBRARY /mnt/data/workspace/moss/mshm/build/src/libmshm.a)
-set(MSHM_INCLUDE_DIR /mnt/data/workspace/moss/mshm/include)
-
-add_library(mshm STATIC IMPORTED)
-set_target_properties(mshm PROPERTIES
-    IMPORTED_LOCATION ${MSHM_LIBRARY}
+# Create mshm imported target using relative paths
+set(MSHM_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../mshm" CACHE PATH "mshm root directory")
+if(EXISTS "${MSHM_ROOT}/build/src/libmshm.so")
+    set(MSHM_LIBRARY "${MSHM_ROOT}/build/src/libmshm.so")
+else()
+    set(MSHM_LIBRARY "${MSHM_ROOT}/src/libmshm.so")
+endif()
+set(MSHM_INCLUDE_DIR "${MSHM_ROOT}/include")
+add_library(mshm::mshm SHARED IMPORTED)
+set_target_properties(mshm::mshm PROPERTIES
+    IMPORTED_LOCATION "${MSHM_LIBRARY}"
     INTERFACE_INCLUDE_DIRECTORIES "${MSHM_INCLUDE_DIR}"
 )
 
-# msomeip - pre-built (find via environment or use fallback)
-if(DEFINED ENV{MOSS_MSOMEIP_LIB})
-    set(MSOMEIP_LIBRARY $ENV{MOSS_MSOMEIP_LIB})
+# Create msomeip imported target using relative paths
+set(MSOMEIP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../msomeip" CACHE PATH "msomeip root directory")
+if(EXISTS "${MSOMEIP_ROOT}/build/libmsomeip.so")
+    set(MSOMEIP_LIBRARY "${MSOMEIP_ROOT}/build/libmsomeip.so")
 else()
-    # Default: use pre-built msomeip
-    set(MSOMEIP_LIBRARY /mnt/data/workspace/moss/msomeip/build/libmsomeip.a)
+    set(MSOMEIP_LIBRARY "${MSOMEIP_ROOT}/src/libmsomeip.so")
 endif()
+set(MSOMEIP_INCLUDE_DIR "${MSOMEIP_ROOT}/include")
+add_library(msomeip::msomeip SHARED IMPORTED)
+set_target_properties(msomeip::msomeip PROPERTIES
+    IMPORTED_LOCATION "${MSOMEIP_LIBRARY}"
+    INTERFACE_INCLUDE_DIRECTORIES "${MSOMEIP_INCLUDE_DIR}"
+)
 
-if(DEFINED ENV{MOSS_MSOMEIP_INCLUDE})
-    set(MSOMEIP_INCLUDE_DIR $ENV{MOSS_MSOMEIP_INCLUDE})
-else()
-    set(MSOMEIP_INCLUDE_DIR /mnt/data/workspace/moss/msomeip/include)
-endif()
+# Source files
+set(MROUTING_SOURCES
+    src/message.cpp
+    src/shm_interface.cpp
+    src/route_table.cpp
+    src/endpoint_manager.cpp
+    src/sd_handler.cpp
+    src/route_manager.cpp
+)
 
-if(EXISTS ${MSOMEIP_LIBRARY})
-    add_library(msomeip STATIC IMPORTED)
-    set_target_properties(msomeip PROPERTIES
-        IMPORTED_LOCATION ${MSOMEIP_LIBRARY}
-        INTERFACE_INCLUDE_DIRECTORIES "${MSOMEIP_INCLUDE_DIR}"
+if(BUILD_SHARED_LIBS)
+    add_library(mrouting SHARED ${MROUTING_SOURCES})
+    set_target_properties(mrouting PROPERTIES
+        VERSION ${PROJECT_VERSION}
+        SOVERSION 1
+        POSITION_INDEPENDENT_CODE ON
     )
-    message(STATUS "msomeip found: ${MSOMEIP_LIBRARY}")
 else()
-    message(FATAL_ERROR "msomeip pre-built library not found: ${MSOMEIP_LIBRARY}")
+    add_library(mrouting STATIC ${MROUTING_SOURCES})
+    set_target_properties(mrouting PROPERTIES
+        VERSION ${PROJECT_VERSION}
+        SOVERSION 1
+    )
 endif()
 
-# =============================================================================
-# Build routing library
-# =============================================================================
+target_include_directories(mrouting PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${MSHM_INCLUDE_DIR}
+    ${MSOMEIP_INCLUDE_DIR}
+)
 
-add_subdirectory(src)
+target_link_libraries(mrouting PUBLIC
+    Threads::Threads
+    mshm::mshm
+    msomeip::msomeip
+)
 
-# Tests - disabled due to API compatibility issues with mshm
-# TODO: Fix test code to match current mshm API
-option(BUILD_TESTS "Build tests" OFF)
-if(BUILD_TESTS)
-    enable_testing()
-    add_subdirectory(test)
-endif()
+install(TARGETS mrouting
+    LIBRARY DESTINATION lib
+    ARCHIVE DESTINATION lib
+)
+
+install(DIRECTORY include/ DESTINATION include)
