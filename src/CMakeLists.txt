@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.14)
 
-# Source files for mrouting
+find_package(Threads REQUIRED)
+find_package(mshm REQUIRED)
+find_package(msomeip REQUIRED)
+
 set(MROUTING_SOURCES
     message.cpp
     shm_interface.cpp
@@ -10,10 +13,7 @@ set(MROUTING_SOURCES
     route_manager.cpp
 )
 
-# Create mrouting library
-add_library(mrouting_lib STATIC
-    ${MROUTING_SOURCES}
-)
+add_library(mrouting_lib STATIC ${MROUTING_SOURCES})
 
 target_include_directories(mrouting_lib
     PUBLIC
@@ -25,8 +25,8 @@ target_include_directories(mrouting_lib
 
 target_link_libraries(mrouting_lib
     PUBLIC
-        msomeip
-        mshm
+        msomeip::msomeip
+        mshm::mshm
         Threads::Threads
 )
 
@@ -36,23 +36,11 @@ target_compile_options(mrouting_lib PRIVATE
     $<$<CONFIG:Release>:-O3>
 )
 
-# Create mrouting executable
-add_executable(mrouting
-    main.cpp
-)
+add_executable(mrouting main.cpp)
+target_link_libraries(mrouting PRIVATE mrouting_lib)
 
-target_link_libraries(mrouting
-    PRIVATE
-        mrouting_lib
-)
-
-# Install targets
 install(TARGETS mrouting mrouting_lib
-    ARCHIVE DESTINATION lib
-    LIBRARY DESTINATION lib
-    RUNTIME DESTINATION bin
-)
-
-install(DIRECTORY ../include/mrouting/
-    DESTINATION include
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )

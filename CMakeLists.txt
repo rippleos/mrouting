@@ -9,36 +9,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 find_package(Threads REQUIRED)
+find_package(mshm REQUIRED)
+find_package(msomeip REQUIRED)
 
-# Create mshm imported target using relative paths
-set(MSHM_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../mshm" CACHE PATH "mshm root directory")
-if(EXISTS "${MSHM_ROOT}/build/src/libmshm.so")
-    set(MSHM_LIBRARY "${MSHM_ROOT}/build/src/libmshm.so")
-else()
-    set(MSHM_LIBRARY "${MSHM_ROOT}/src/libmshm.so")
-endif()
-set(MSHM_INCLUDE_DIR "${MSHM_ROOT}/include")
-add_library(mshm::mshm SHARED IMPORTED)
-set_target_properties(mshm::mshm PROPERTIES
-    IMPORTED_LOCATION "${MSHM_LIBRARY}"
-    INTERFACE_INCLUDE_DIRECTORIES "${MSHM_INCLUDE_DIR}"
-)
+include(CMakePackageConfigHelpers)
+include(GNUInstallDirs)
 
-# Create msomeip imported target using relative paths
-set(MSOMEIP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../msomeip" CACHE PATH "msomeip root directory")
-if(EXISTS "${MSOMEIP_ROOT}/build/libmsomeip.so")
-    set(MSOMEIP_LIBRARY "${MSOMEIP_ROOT}/build/libmsomeip.so")
-else()
-    set(MSOMEIP_LIBRARY "${MSOMEIP_ROOT}/src/libmsomeip.so")
-endif()
-set(MSOMEIP_INCLUDE_DIR "${MSOMEIP_ROOT}/include")
-add_library(msomeip::msomeip SHARED IMPORTED)
-set_target_properties(msomeip::msomeip PROPERTIES
-    IMPORTED_LOCATION "${MSOMEIP_LIBRARY}"
-    INTERFACE_INCLUDE_DIRECTORIES "${MSOMEIP_INCLUDE_DIR}"
-)
-
-# Source files
 set(MROUTING_SOURCES
     src/message.cpp
     src/shm_interface.cpp
@@ -64,9 +40,8 @@ else()
 endif()
 
 target_include_directories(mrouting PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-    ${MSHM_INCLUDE_DIR}
-    ${MSOMEIP_INCLUDE_DIR}
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
 )
 
 target_link_libraries(mrouting PUBLIC
@@ -75,9 +50,29 @@ target_link_libraries(mrouting PUBLIC
     msomeip::msomeip
 )
 
+# Export mrouting target
+export(TARGETS mrouting NAMESPACE mrouting:: FILE mroutingTargets.cmake)
+
 install(TARGETS mrouting
-    LIBRARY DESTINATION lib
-    ARCHIVE DESTINATION lib
+    EXPORT mroutingTargets
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
-install(DIRECTORY include/ DESTINATION include)
+install(EXPORT mroutingTargets
+    FILE mroutingTargets.cmake
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/mrouting
+)
+
+install(DIRECTORY include/mrouting/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/mrouting)
+
+configure_package_config_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/cmake/mroutingConfig.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/cmake/mroutingConfig.cmake
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/mrouting
+)
+
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/cmake/mroutingConfig.cmake
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/mrouting
+)
