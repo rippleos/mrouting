@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.14)
 
 option(BUILD_SHARED_LIBS "Build shared libraries" ON)
+option(MROUTING_BUILD_TESTS "Build tests" OFF)
 
 project(mrouting VERSION 0.1.0 LANGUAGES CXX)
 
@@ -22,6 +23,8 @@ set(MROUTING_SOURCES
     src/endpoint_manager.cpp
     src/sd_handler.cpp
     src/route_manager.cpp
+    src/config.cpp
+    src/network_transport.cpp
 )
 
 if(BUILD_SHARED_LIBS)
@@ -76,3 +79,8 @@ configure_package_config_file(
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/cmake/mroutingConfig.cmake
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/mrouting
 )
+
+if(MROUTING_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(test)
+endif()

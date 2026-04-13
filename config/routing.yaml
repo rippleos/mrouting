@@ -1,0 +1,17 @@
+routing:
+  heartbeat_interval_ms: 1000
+  heartbeat_max_miss: 3
+  shm_size: 65536
+  shm_name: "moss_routing"
+
+network:
+  enable_remote: true
+  multicast_address: "239.0.0.1"
+  multicast_port: 30490
+  discovery_port: 30490
+
+services:
+  - name: "control_service"
+    service_id: 0x1234
+    instance_id: 0x0001
+    allow_remote: true
