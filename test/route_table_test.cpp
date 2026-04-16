@@ -25,7 +25,7 @@
 namespace mrouting {
 namespace test {
 
-using namespace msomeip;
+using namespace moss::msomeip;
 
 // Route entry representing a registered service
 struct RouteEntry {

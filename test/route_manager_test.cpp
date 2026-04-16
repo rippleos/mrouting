@@ -32,7 +32,7 @@ extern "C" {
 namespace mrouting {
 namespace test {
 
-using namespace msomeip;
+using namespace moss::msomeip;
 
 // Forward declaration
 class RouteTable;
@@ -87,6 +87,14 @@ struct RouteEntry {
  */
 class ShmInterface {
 public:
+    // Command structure - must be defined before queue
+    struct Command {
+        uint32_t sequence;
+        uint16_t client_id;
+        RouteCommandType type;
+        std::vector<uint8_t> payload;
+    };
+
     ShmInterface() : running_(false), command_count_(0) {}
 
     ~ShmInterface() {
@@ -216,20 +224,13 @@ public:
     size_t command_count() const { return command_count_; }
 
 private:
-    struct Command {
-        uint32_t sequence;
-        uint16_t client_id;
-        RouteCommandType type;
-        std::vector<uint8_t> payload;
-    };
-
     std::string shm_name_;
-    shm_handle_t* handle_ = nullptr;
+    shm_handle_t handle_ = nullptr;
     bool running_;
     uint32_t next_sequence_ = 1;
 
     std::mutex queue_mutex_;
-    std::queue<Command> commands_;
+    std::queue<ShmInterface::Command> commands_;
     size_t command_count_;
 };
 
@@ -250,7 +251,7 @@ public:
         std::unique_lock lock(mutex_);
 
         auto now = std::chrono::steady_clock::now();
-        auto ttl_duration = std::chrono::millisecondsiseconds(ttl);
+        auto ttl_duration = std::chrono::milliseconds(ttl);
 
         RouteEntry entry;
         entry.service_id = service_id;
@@ -398,7 +399,7 @@ public:
         int processed = 0;
 
         while (running_) {
-            Command cmd;
+            ShmInterface::Command cmd;
             if (!shm_interface_.dequeue_command(cmd)) {
                 break;
             }
@@ -464,14 +465,7 @@ public:
     size_t route_count() const { return route_table_.size(); }
 
 private:
-    struct Command {
-        uint32_t sequence;
-        uint16_t client_id;
-        RouteCommandType type;
-        std::vector<uint8_t> payload;
-    };
-
-    void process_command(const Command& cmd) {
+    void process_command(const ShmInterface::Command& cmd) {
         switch (cmd.type) {
             case RouteCommandType::REGISTER_SERVICE:
                 process_register_service(cmd);
@@ -493,7 +487,7 @@ private:
         }
     }
 
-    void process_register_service(const Command& cmd) {
+    void process_register_service(const ShmInterface::Command& cmd) {
         // Parse service entry from payload
         if (cmd.payload.size() < 12) return;
 
@@ -513,7 +507,7 @@ private:
                          {}, ttl, cmd.client_id);
     }
 
-    void process_unregister_service(const Command& cmd) {
+    void process_unregister_service(const ShmInterface::Command& cmd) {
         if (cmd.payload.size() < 4) return;
 
         ServiceId service_id = cmd.payload[0] | (cmd.payload[1] << 8);
@@ -523,7 +517,7 @@ private:
         route_table_.unregister_service(service_tuple);
     }
 
-    void process_find_service(const Command& cmd) {
+    void process_find_service(const ShmInterface::Command& cmd) {
         if (cmd.payload.size() < 4) return;
 
         ServiceId service_id = cmd.payload[0] | (cmd.payload[1] << 8);
@@ -533,17 +527,17 @@ private:
         // In real implementation, would send LOOKUP_RESULT response
     }
 
-    void process_subscribe(const Command& cmd) {
+    void process_subscribe(const ShmInterface::Command& cmd) {
         // Handle subscription - simplified
     }
 
-    void process_heartbeat(const Command& cmd) {
+    void process_heartbeat(const ShmInterface::Command& cmd) {
         recv_heartbeat(cmd.client_id);
     }
 
     void heartbeat_worker() {
         while (heartbeat_thread_running_) {
-            std::this_thread::sleep_for(std::chrono::millisecondsiseconds(heartbeat_interval_ms_));
+            std::this_thread::sleep_for(std::chrono::milliseconds(heartbeat_interval_ms_));
 
             if (!running_) break;
 
@@ -559,7 +553,7 @@ private:
         for (auto& client : clients_) {
             if (!client.second.is_online) continue;
 
-            auto elapsed = std::chrono::duration_cast<std::chrono::millisecondsiseconds>(
+            auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
                 now - client.second.last_heartbeat).count();
 
             if (elapsed > heartbeat_interval_ms_ * heartbeat_max_miss_) {
@@ -675,7 +669,7 @@ TEST_F(RouteManagerTest, Start_AfterInit_StartsProcessing) {
     EXPECT_TRUE(route_manager_->is_running());
 
     // Let it run briefly
-    std::this_thread::sleep_for(std::chrono::millisecondsiseconds(100));
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
 }
 
 /**
@@ -720,7 +714,7 @@ TEST_F(RouteManagerTest, RecvHeartbeat_MultipleFromSameClient_Tracked) {
 
     // Send heartbeats
     route_manager_->recv_heartbeat(0x1001);
-    std::this_thread::sleep_for(std::chrono::millisecondsiseconds(10));
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
     route_manager_->recv_heartbeat(0x1001);
     std::this_thread::sleep_for(std::chrono::milliseconds(10));
     route_manager_->recv_heartbeat(0x1001);
@@ -761,7 +755,7 @@ TEST_F(RouteManagerTest, RegisterService_ViaCommand_ServiceAdded) {
     EXPECT_TRUE(enqueued);
 
     // Process the command
-    std::this_thread::sleep_for(std::chrono::millisecondsiseconds(50));
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
     route_manager_->process_commands();
 
     // Verify service was registered
@@ -1018,7 +1012,7 @@ TEST_F(RouteManagerTest, HeartbeatAndLifecycle) {
     // Client sends periodic heartbeats
     for (int i = 0; i < 5; i++) {
         route_manager_->recv_heartbeat(0x2001);
-        std::this_thread::sleep_for(std::chrono::millisecondsiseconds(100));
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
 
     // Service should still be available

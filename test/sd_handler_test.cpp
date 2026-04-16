@@ -25,7 +25,7 @@
 namespace mrouting {
 namespace test {
 
-using namespace msomeip;
+using namespace moss::msomeip;
 
 // Route command types
 enum class RouteCommandType : uint8_t {
